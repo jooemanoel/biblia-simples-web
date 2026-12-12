@@ -11,6 +11,7 @@
 //   - Demais arquivos: CACHE PRIMEIRO. O Vite põe hash no nome dos arquivos
 //     (index-Bx12.js), então um arquivo com o mesmo nome nunca muda.
 
+const PREFIXO = "biblia-"; // dos dois caches
 const VERSAO = "biblia-app-v1";
 const TEXTOS = "biblia-textos-v1";
 
@@ -29,12 +30,14 @@ self.addEventListener("install", (evento) => {
 });
 
 self.addEventListener("activate", (evento) => {
+  // Só os caches deste app: a origem (jooemanoel.github.io) é dividida com os outros,
+  // e caches.keys() lista os de todos.
   evento.waitUntil(
     caches
       .keys()
       .then((nomes) =>
         Promise.all(
-          nomes.filter((n) => n !== VERSAO && n !== TEXTOS).map((n) => caches.delete(n))
+          nomes.filter((n) => n.startsWith(PREFIXO) && n !== VERSAO && n !== TEXTOS).map((n) => caches.delete(n))
         )
       )
   );
